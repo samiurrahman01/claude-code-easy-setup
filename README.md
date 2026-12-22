@@ -44,7 +44,7 @@ Anything already installed is skipped. Running the setup again is safe: it never
 
 ## How to use
 
-1. Download `Easy Setup for Claude Code.exe` and `Guide.pdf` from the
+1. Download `Easy-Setup-for-Claude-Code.exe` and `Guide.pdf` from the
    [Releases](../../releases) page.
 2. Run the exe. The program is not code-signed, so Windows SmartScreen may warn you:
    click **More info → Run anyway**.
