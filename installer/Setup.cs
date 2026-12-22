@@ -98,6 +98,9 @@ namespace ClaudeEasySetup
         static readonly Color Grey = Color.FromArgb(150, 150, 150);
         static readonly Color Blue = Color.FromArgb(37, 99, 235);
 
+        const int H = 716;   // window client height
+        const string RegKey = @"Software\ClaudeCodeEasySetup";   // remembers the chosen folders
+
         readonly Options opt;
         public int ExitCode = 1;
 
@@ -113,7 +116,8 @@ namespace ClaudeEasySetup
         ProgressBar bar;
         Label status;
         TextBox logBox;
-        Button mainButton, closeButton;
+        Button mainButton, closeButton, wsButton, appsButton;
+        TextBox wsBox, appsBox;
         Thread worker;
         bool running, finished, success;
 
@@ -126,7 +130,7 @@ namespace ClaudeEasySetup
             Text = "Easy Setup for Claude Code";
             Font = new Font("Segoe UI", 9.5f);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(700, 640);
+            ClientSize = new Size(700, H);
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
@@ -149,9 +153,35 @@ namespace ClaudeEasySetup
             sub.ForeColor = Color.FromArgb(220, 225, 232); sub.AutoSize = true; sub.Location = new Point(27, 56);
             header.Controls.Add(sub);
 
+
+            tempDir = Path.Combine(Path.GetTempPath(), "ClaudeCodeEasySetup");
+            Directory.CreateDirectory(tempDir);
+            logPath = Path.Combine(tempDir, "setup-log.txt");
+            string savedWs = null, savedApps = null;
+            try
+            {
+                using (RegistryKey k = Registry.CurrentUser.OpenSubKey(RegKey))
+                    if (k != null) { savedWs = k.GetValue("WorkspaceDir") as string; savedApps = k.GetValue("AppsDir") as string; }
+            }
+            catch { }
+            toolsDir = opt.ToolsDir ?? savedApps ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs");
+            workspace = opt.Workspace ?? savedWs ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), WorkspaceName);
+
+            // where things go: defaults work for everyone, "Change..." for people who want another place
+            AddPathRow(106, "Work folder:", out wsBox, out wsButton, ChooseWorkspace);
+            AddPathRow(140, "Install apps in:", out appsBox, out appsButton, ChooseApps);
+            wsBox.Text = workspace; appsBox.Text = toolsDir;
+            Label hint = new Label();
+            hint.Text = "Not sure? Leave these as they are, or click \"Change...\" to pick another place.";
+            hint.ForeColor = Grey; hint.Bounds = new Rectangle(150, 170, 526, 20);
+            Controls.Add(hint);
+            Panel line = new Panel();
+            line.BackColor = Color.FromArgb(229, 231, 235); line.Bounds = new Rectangle(24, 196, 652, 1);
+            Controls.Add(line);
+
             int n = stepNames.Length;
             stepIcon = new Label[n]; stepText = new Label[n]; stepNote = new Label[n];
-            int y = 110;
+            int y = 210;
             for (int i = 0; i < n; i++)
             {
                 stepIcon[i] = new Label();
@@ -186,34 +216,83 @@ namespace ClaudeEasySetup
             logBox.Multiline = true; logBox.ReadOnly = true; logBox.ScrollBars = ScrollBars.Vertical;
             logBox.Font = new Font("Consolas", 8.5f);
             logBox.BackColor = Color.FromArgb(246, 247, 249);
-            logBox.Bounds = new Rectangle(24, y + 64, 652, 640 - (y + 64) - 64);
+            logBox.Bounds = new Rectangle(24, y + 64, 652, H - (y + 64) - 64);
             Controls.Add(logBox);
 
             mainButton = new Button();
             mainButton.Text = "Start Setup";
             mainButton.Font = new Font("Segoe UI Semibold", 11f);
-            mainButton.Bounds = new Rectangle(386, 640 - 52, 210, 38);
+            mainButton.Bounds = new Rectangle(386, H - 52, 210, 38);
             mainButton.BackColor = Accent; mainButton.ForeColor = Color.White;
             mainButton.FlatStyle = FlatStyle.Flat; mainButton.FlatAppearance.BorderSize = 0;
             mainButton.Click += OnMainButton;
             Controls.Add(mainButton);
             closeButton = new Button();
             closeButton.Text = "Close";
-            closeButton.Bounds = new Rectangle(606, 640 - 52, 70, 38);
+            closeButton.Bounds = new Rectangle(606, H - 52, 70, 38);
             closeButton.Click += delegate { Close(); };
             Controls.Add(closeButton);
             AcceptButton = mainButton;
+            ActiveControl = mainButton;   // no text box starts selected
 
-            tempDir = Path.Combine(Path.GetTempPath(), "ClaudeCodeEasySetup");
-            Directory.CreateDirectory(tempDir);
-            logPath = Path.Combine(tempDir, "setup-log.txt");
-            toolsDir = opt.ToolsDir ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs");
-            workspace = opt.Workspace ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), WorkspaceName);
 
             if (opt.Auto) Shown += delegate { StartSetup(); };
         }
 
         // ---------------------------------------------------------------- UI helpers
+
+        void AddPathRow(int y, string label, out TextBox box, out Button btn, EventHandler onClick)
+        {
+            Label l = new Label();
+            l.Text = label; l.Bounds = new Rectangle(24, y + 4, 124, 22);
+            Controls.Add(l);
+            box = new TextBox();
+            box.ReadOnly = true; box.TabStop = false; box.BackColor = Color.White; box.Bounds = new Rectangle(150, y + 1, 420, 24);
+            Controls.Add(box);
+            btn = new Button();
+            btn.Text = "Change..."; btn.Bounds = new Rectangle(580, y, 96, 28);
+            btn.Click += onClick;
+            Controls.Add(btn);
+        }
+
+        void ChooseWorkspace(object sender, EventArgs e)
+        {
+            using (FolderBrowserDialog d = new FolderBrowserDialog())
+            {
+                d.Description = "Choose where to put the \"" + WorkspaceName + "\" folder (Input, Output and Claude Tools go inside it).";
+                d.SelectedPath = Path.GetDirectoryName(workspace) ?? "";
+                if (d.ShowDialog(this) != DialogResult.OK) return;
+                string p = d.SelectedPath;
+                workspace = string.Equals(Path.GetFileName(p.TrimEnd('\\')), WorkspaceName, StringComparison.OrdinalIgnoreCase)
+                    ? p : Path.Combine(p, WorkspaceName);
+                wsBox.Text = workspace;
+            }
+        }
+
+        void ChooseApps(object sender, EventArgs e)
+        {
+            using (FolderBrowserDialog d = new FolderBrowserDialog())
+            {
+                d.Description = "Choose where to install the apps (VS Code and Git). A folder in your user folder or on another drive works best.";
+                d.SelectedPath = toolsDir;
+                if (d.ShowDialog(this) != DialogResult.OK) return;
+                toolsDir = d.SelectedPath;
+                appsBox.Text = toolsDir;
+            }
+        }
+
+        static bool CanWrite(string dir)
+        {
+            try
+            {
+                Directory.CreateDirectory(dir);
+                string t = Path.Combine(dir, ".write-test-" + Guid.NewGuid().ToString("N"));
+                File.WriteAllText(t, "x");
+                File.Delete(t);
+                return true;
+            }
+            catch { return false; }
+        }
 
         void Ui(MethodInvoker m)
         {
@@ -289,6 +368,29 @@ namespace ClaudeEasySetup
 
         void StartSetup()
         {
+            foreach (string dir in new string[] { workspace, toolsDir })
+            {
+                if (!CanWrite(dir))
+                {
+                    MessageBox.Show(this, "Setup cannot write to this folder:\n\n" + dir +
+                        "\n\nPlease click \"Change...\" and choose a folder inside your user folder or on another drive (not C:\\Program Files).",
+                        "Choose another folder", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+            }
+            if (!opt.NoEnv)
+            {
+                try
+                {
+                    using (RegistryKey k = Registry.CurrentUser.CreateSubKey(RegKey))
+                    {
+                        if (opt.Workspace == null) k.SetValue("WorkspaceDir", workspace);
+                        if (opt.ToolsDir == null) k.SetValue("AppsDir", toolsDir);
+                    }
+                }
+                catch { }
+            }
+            wsButton.Enabled = false; appsButton.Enabled = false;
             running = true; finished = false; success = false;
             mainButton.Enabled = false; mainButton.Text = "Working...";
             worker = new Thread(Work);
@@ -309,6 +411,7 @@ namespace ClaudeEasySetup
             catch { }
             Log("Setup started. Windows " + Environment.OSVersion.Version + ", user folder " + Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
             Log("Workspace folder: " + workspace);
+            Log("Apps folder: " + toolsDir);
 
             // 0 internet
             Step(0, StepState.Running, "checking...");
@@ -380,6 +483,7 @@ namespace ClaudeEasySetup
                 status.Text = message;
                 status.ForeColor = ok ? Green : Red;
                 mainButton.Enabled = true;
+                wsButton.Enabled = !ok; appsButton.Enabled = !ok;
                 mainButton.Text = ok ? "Open Claude Workspace" : "Try Again";
                 if (opt.Auto && !opt.Stay) Close();
             });
@@ -419,7 +523,7 @@ namespace ClaudeEasySetup
             Download("https://update.code.visualstudio.com/latest/win32-x64-user/stable", setup, "Visual Studio Code", 50L * 1024 * 1024);
             Status("Installing Visual Studio Code (about 1-2 minutes)...");
             Busy();
-            int rc = RunProcess(setup, "/VERYSILENT /NORESTART /SUPPRESSMSGBOXES /MERGETASKS=!runcode,addcontextmenufiles,addcontextmenufolders,associatewithfiles,addtopath", 900000, false);
+            int rc = RunProcess(setup, "/VERYSILENT /NORESTART /SUPPRESSMSGBOXES /MERGETASKS=!runcode,addcontextmenufiles,addcontextmenufolders,associatewithfiles,addtopath /DIR=\"" + Path.Combine(toolsDir, "Microsoft VS Code") + "\"", 900000, false);
             Log("VS Code installer finished with code " + rc);
             codeExe = FindVSCode();
             if (codeExe == null) throw new Exception("VS Code was not found after installing (installer code " + rc + ").");
@@ -570,7 +674,9 @@ namespace ClaudeEasySetup
             File.WriteAllText(Path.Combine(workspace, ".vscode", "settings.json"), vs, noBom);
 
             Log("Folders ready in " + workspace + ": Input, Output, Claude Tools");
-            note = "on your Desktop";
+            string desk = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory).TrimEnd('\\');
+            note = string.Equals(Path.GetDirectoryName(workspace.TrimEnd('\\')), desk, StringComparison.OrdinalIgnoreCase)
+                ? "on your Desktop" : "ready";
             return StepState.Done;
         }
 
@@ -634,6 +740,7 @@ namespace ClaudeEasySetup
             string pf = Environment.GetEnvironmentVariable("ProgramW6432") ?? Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
             string pf86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
             string[] c = {
+                Path.Combine(toolsDir, "Microsoft VS Code", "Code.exe"),
                 Path.Combine(la, "Programs", "Microsoft VS Code", "Code.exe"),
                 Path.Combine(pf, "Microsoft VS Code", "Code.exe"),
                 Path.Combine(pf86, "Microsoft VS Code", "Code.exe")

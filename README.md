@@ -32,6 +32,8 @@ workspace, so each new chat continues where the last one stopped.
 
 5. Adds a **Start Claude Workspace** shortcut to the Desktop. It opens VS Code in that folder.
 
+The setup window lets the user choose where the workspace goes (default: Desktop) and where the
+apps are installed (default: `%LOCALAPPDATA%\Programs`). The choices are remembered for the next run.
 Anything already installed is skipped. Running the setup again is safe: it never touches
 `Input`, `Output` or Claude's memory.
 
@@ -39,8 +41,8 @@ Anything already installed is skipped. Running the setup again is safe: it never
 
 - Windows 10 or 11 (64-bit)
 - Internet connection (about 350 MB is downloaded)
-- A **paid Claude plan** (Pro or Max) or an Anthropic Console account. The VS Code extension
-  does not work with the free plan.
+- A **paid Claude plan** (Pro or Max), or an Anthropic Console account with prepaid API credits
+  (pay per use). Claude Code, including the VS Code extension, does not work with the free plan.
 
 ## How to use
 
@@ -75,7 +77,8 @@ another PC.
 - The setup collects and sends **no data**. It only downloads from the official sources:
   `update.code.visualstudio.com` (VS Code), `github.com/git-for-windows` (Git) and the VS Code
   Marketplace (the Claude Code extension).
-- Everything is installed per-user (`%LOCALAPPDATA%\Programs`), without admin rights.
+- Everything is installed per-user (by default in `%LOCALAPPDATA%\Programs`), without admin rights.
+- The chosen folders are saved in the registry under `HKCU\Software\ClaudeCodeEasySetup`.
 - It changes the user environment in two ways: Git's `cmd` folder is added to the user `PATH`, and
   `CLAUDE_CODE_GIT_BASH_PATH` is set. Both are needed only if Git was not installed before.
 - The workspace's `.claude/settings.json` blocks Claude from editing anything in `Input` and
@@ -85,8 +88,9 @@ another PC.
 ## Uninstall
 
 - VS Code: *Settings → Apps → Microsoft Visual Studio Code → Uninstall*.
-- Git (if the setup installed it): delete `%LOCALAPPDATA%\Programs\Git`, remove its `cmd` folder from
-  the user `PATH`, and remove the `CLAUDE_CODE_GIT_BASH_PATH` user variable.
+- Git (if the setup installed it): delete the `Git` folder in the apps folder you chose, remove its `cmd`
+  folder from the user `PATH`, and remove the `CLAUDE_CODE_GIT_BASH_PATH` user variable.
+- The remembered folder choices: delete the registry key `HKCU\Software\ClaudeCodeEasySetup`.
 - Delete the `Claude Workspace` folder and the `Start Claude Workspace` shortcut if no longer needed.
 
 ## Build from source
