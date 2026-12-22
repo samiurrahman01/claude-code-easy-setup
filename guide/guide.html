@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Easy Setup for Claude Code - Guide</title>
+<style>
+  @page { size: A4; margin: 0; }
+  :root {
+    --ink: #1f2937; --soft: #4b5563; --line: #e5e7eb; --bg: #f6f7f9;
+    --accent: #d97757; --accent-soft: #fbeee8; --green: #16874b; --green-soft: #e8f5ee;
+    --blue: #2563eb; --blue-soft: #eaf1fe; --amber: #b45309; --amber-soft: #fff5e1;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: var(--ink); font-size: 12.5pt; line-height: 1.5;
+         -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 210mm; height: 297mm; padding: 16mm 17mm 14mm; position: relative; overflow: hidden; page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  .foot { position: absolute; bottom: 8mm; left: 17mm; right: 17mm; font-size: 9pt; color: #9ca3af;
+          display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 2.5mm; }
+  h1 { font-size: 30pt; line-height: 1.1; margin: 0 0 4mm; font-weight: 700; }
+  h2 { font-size: 19pt; margin: 0 0 3mm; font-weight: 700; }
+  h3 { font-size: 13.5pt; margin: 5mm 0 2mm; }
+  p { margin: 0 0 3mm; }
+  .part { display: inline-block; background: var(--ink); color: #fff; font-weight: 700; font-size: 10pt;
+          letter-spacing: .08em; text-transform: uppercase; padding: 1.2mm 3mm; border-radius: 2mm; margin-bottom: 3mm; }
+  .step { display: flex; gap: 5mm; align-items: flex-start; margin: 0 0 4mm; }
+  .num { flex: none; width: 13mm; height: 13mm; border-radius: 50%; background: var(--accent); color: #fff;
+         font-weight: 700; font-size: 17pt; display: flex; align-items: center; justify-content: center; }
+  .step h2 { margin-top: 1.5mm; }
+  .step > div:last-child { flex: 1; min-width: 0; }
+  ol, ul { margin: 0 0 3mm; padding-left: 7mm; }
+  li { margin: 0 0 1.6mm; }
+  .box { border-radius: 3mm; padding: 4mm 5mm; margin: 3mm 0 4mm; }
+  .box b.t { display: block; margin-bottom: 1mm; }
+  .tip  { background: var(--blue-soft);  border-left: 2mm solid var(--blue); }
+  .warn { background: var(--amber-soft); border-left: 2mm solid #f59e0b; }
+  .ok   { background: var(--green-soft); border-left: 2mm solid var(--green); }
+  .note { background: var(--bg); border: 1px solid var(--line); }
+  .key { display: inline-block; border: 1px solid #c8ccd2; border-bottom-width: 2.5px; border-radius: 1.5mm;
+         padding: 0 2mm; font-size: 10.5pt; background: #fff; font-weight: 600; line-height: 1.5; white-space: nowrap; }
+  .btn { display: inline-block; background: var(--accent); color: #fff; border-radius: 1.5mm; padding: 0 2.5mm;
+         font-weight: 600; font-size: 11pt; white-space: nowrap; }
+  .btn.blue { background: #0067c0; } .btn.grey { background: #e5e7eb; color: var(--ink); }
+  .fold { font-weight: 600; white-space: nowrap; }
+  .shot { display: block; margin: 3mm auto; border: 1px solid #d1d5db; border-radius: 2mm; box-shadow: 0 1.5mm 4mm rgba(0,0,0,.12); }
+  .cap { text-align: center; font-size: 9.5pt; color: var(--soft); margin-top: -1mm; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+  table { width: 100%; border-collapse: collapse; font-size: 11pt; }
+  td, th { border-bottom: 1px solid var(--line); padding: 2.2mm 2mm; vertical-align: top; text-align: left; }
+  th { background: var(--bg); font-size: 10pt; text-transform: uppercase; letter-spacing: .05em; color: var(--soft); }
+  .say { background: #fff; border: 1px solid var(--line); border-radius: 2.5mm; padding: 2.5mm 4mm; margin: 0 0 2.5mm;
+         font-size: 11.5pt; position: relative; padding-left: 11mm; }
+  .say:before { content: "\201C"; position: absolute; left: 3mm; top: -1mm; font-size: 24pt; color: var(--accent); font-family: Georgia, serif; }
+  .prompt { font-family: Consolas, monospace; font-size: 8.6pt; line-height: 1.38; white-space: pre-wrap; background: var(--bg);
+            border: 1px solid var(--line); border-radius: 2mm; padding: 4mm 5mm; }
+
+  /* ---------- cover ---------- */
+  .cover { background: var(--ink); color: #fff; padding: 0; }
+  .cover .top { padding: 22mm 20mm 0; }
+  .cover img.logo { width: 34mm; height: 34mm; display: block; margin-bottom: 10mm; }
+  .cover h1 { font-size: 40pt; color: #fff; }
+  .cover .sub { font-size: 16pt; color: #d6dae0; margin-bottom: 10mm; }
+  .cover .stripe { height: 3mm; background: var(--accent); }
+  .cover .bottom { background: #fff; color: var(--ink); position: absolute; left: 0; right: 0; bottom: 0; height: 142mm; padding: 11mm 20mm; }
+  .cover .bottom h3 { margin-top: 0; }
+  .need li { margin-bottom: 2.2mm; }
+
+  /* ---------- drawn screens ---------- */
+  .mock { font-family: "Segoe UI", Arial, sans-serif; border-radius: 2mm; overflow: hidden; margin: 3mm auto;
+          box-shadow: 0 1.5mm 5mm rgba(0,0,0,.18); }
+  .smart { width: 120mm; background: #0d5fb4; color: #fff; padding: 5mm 8mm 4mm; }
+  .smart .t1 { font-size: 17pt; font-weight: 300; margin-bottom: 3mm; }
+  .smart .t2 { font-size: 9.5pt; margin-bottom: 2mm; }
+  .smart .more { font-size: 9.5pt; text-decoration: underline; }
+  .smart .bar { display: flex; justify-content: flex-end; gap: 2mm; margin-top: 4mm; }
+  .smart .b { border: 1px solid #fff; padding: 1mm 5mm; font-size: 9.5pt; }
+  .ring { outline: 1.2mm solid #f59e0b; outline-offset: 1mm; border-radius: 1mm; }
+  .tag { display: inline-block; background: #f59e0b; color: #1f2937; font-weight: 700; font-size: 9pt; border-radius: 1mm; padding: 0 1.5mm; margin-left: 2mm; }
+
+  .vsc { width: 176mm; background: #1e1e1e; color: #ccc; font-size: 8.5pt; }
+  .vsc .title { background: #323233; height: 7mm; display: flex; align-items: center; padding: 0 3mm; color: #aaa; font-size: 8pt; }
+  .vsc .body { display: grid; grid-template-columns: 9mm 44mm 1fr 60mm; height: 86mm; }
+  .vsc .act { background: #333; display: flex; flex-direction: column; align-items: center; gap: 4mm; padding-top: 3mm; }
+  .vsc .act i { width: 5mm; height: 5mm; border: 1.5px solid #888; border-radius: 1mm; display: block; }
+  .vsc .side { background: #252526; padding: 2mm 0; }
+  .vsc .side .h { font-size: 7.5pt; letter-spacing: .06em; padding: 0 3mm 1.5mm; color: #bbb; }
+  .vsc .side .row { padding: .6mm 3mm; white-space: nowrap; }
+  .vsc .side .row.f { padding-left: 4mm; }
+  .vsc .side .sel { background: #37373d; color: #fff; }
+  .vsc .ed { background: #1e1e1e; position: relative; }
+  .vsc .tabs { background: #252526; height: 7mm; display: flex; align-items: center; justify-content: space-between; padding-right: 2mm; }
+  .vsc .tabs .tb { background: #1e1e1e; height: 7mm; padding: 0 3mm; display: flex; align-items: center; color: #fff; }
+  .vsc .code { padding: 3mm 4mm; font-family: Consolas, monospace; font-size: 7pt; color: #9cdcfe; line-height: 1.6; }
+  .spark { color: var(--accent); font-size: 12pt; font-weight: 700; line-height: 1; }
+  .vsc .claude { background: #252526; border-left: 1px solid #3c3c3c; display: flex; flex-direction: column; }
+  .vsc .claude .ch { height: 7mm; display: flex; align-items: center; justify-content: space-between; padding: 0 3mm; border-bottom: 1px solid #3c3c3c; color: #ddd; }
+  .vsc .claude .msgs { flex: 1; padding: 3mm; font-size: 7.6pt; color: #bbb; }
+  .vsc .claude .bub { background: #333; border-radius: 1.5mm; padding: 1.5mm 2mm; margin-bottom: 2mm; }
+  .vsc .claude .in { margin: 2.5mm; border: 1px solid #555; border-radius: 1.5mm; padding: 2mm; color: #888; }
+  .call { position: absolute; background: #f59e0b; color: #1f2937; font-weight: 700; font-size: 9pt; border-radius: 50%;
+          width: 6.5mm; height: 6.5mm; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 1mm rgba(245,158,11,.35); }
+  .legend { display: grid; grid-template-columns: 7mm 1fr; gap: 1.6mm 2mm; font-size: 11pt; align-items: start; margin-top: 3mm; }
+  .legend .call { position: static; }
+
+  .dialog { width: 118mm; background: #252526; color: #ddd; padding: 5mm 6mm; font-size: 9.5pt; }
+  .dialog .q { font-size: 11pt; color: #fff; font-weight: 600; margin-bottom: 2mm; }
+  .dialog .bar { display: flex; gap: 2mm; margin-top: 4mm; }
+  .dialog .b { padding: 1.2mm 3mm; border-radius: 1mm; background: #3a3d41; }
+  .dialog .b.p { background: #0e639c; color: #fff; }
+
+  .perm { width: 120mm; background: #252526; color: #ddd; padding: 4mm 5mm; font-size: 9pt; }
+  .perm .cmd { font-family: Consolas, monospace; background: #1e1e1e; padding: 2mm; border-radius: 1mm; margin: 2mm 0 3mm; color: #9cdcfe; font-size: 8pt; }
+  .perm .opt { padding: 1.3mm 2.5mm; border-radius: 1mm; margin-bottom: 1.2mm; background: #333; }
+  .perm .opt.p { background: #0e639c; color: #fff; }
+
+  .folder { display: inline-flex; flex-direction: column; align-items: center; width: 30mm; font-size: 10pt; text-align: center; }
+  .folder .ic { width: 18mm; height: 13mm; background: #f6c445; border-radius: 1mm; position: relative; margin-bottom: 1mm; }
+  .folder .ic:before { content: ""; position: absolute; left: 0; top: -2mm; width: 8mm; height: 3mm; background: #e9b52f; border-radius: 1mm 1mm 0 0; }
+  .folder.big .ic { width: 22mm; height: 16mm; }
+  .card { border: 1px solid var(--line); border-radius: 3mm; padding: 5mm; }
+  .daily li { font-size: 13pt; margin-bottom: 3mm; }
+</style>
+</head>
+<body>
+
+<!-- ======================= COVER ======================= -->
+<section class="page cover">
+  <div class="top">
+    <img class="logo" src="img/icon.png" alt="">
+    <h1>Easy Setup for<br>Claude Code</h1>
+    <div class="sub">Use Claude on your own computer, with your own files.<br>No computer skills needed: just follow the pictures.</div>
+  </div>
+  <div class="stripe"></div>
+  <div class="bottom">
+    <div class="grid2">
+      <div>
+        <h3>What you will be able to do</h3>
+        <ul class="need">
+          <li>Put your files in one folder</li>
+          <li>Tell Claude what you want, in normal words and in your own language</li>
+          <li>Claude writes and fixes documents, makes spreadsheets, sorts photos, summarises PDFs, translates, builds small websites...</li>
+          <li>Results appear in another folder, and Claude remembers your projects</li>
+        </ul>
+      </div>
+      <div>
+        <h3>What you need first</h3>
+        <ul class="need">
+          <li>A Windows 10 or 11 computer</li>
+          <li>Internet (the setup downloads about 350 MB)</li>
+          <li>A <b>paid Claude plan</b> (Pro or Max). The free plan does not work with this.</li>
+          <li>About 2 GB of free space on drive C:</li>
+          <li>20-30 minutes, one time only</li>
+        </ul>
+      </div>
+    </div>
+    <div class="box note" style="margin-top:6mm">
+      <b class="t">The files you received</b>
+      <b>Easy Setup for Claude Code.exe</b>: the setup program (Part A).<br>
+      <b>Starter Prompt.txt</b>: the message you paste in your very first chat with Claude.<br>
+      <b>Continue Prompt.txt</b>: the message you paste at the start of every chat after that.<br>
+      <b>This guide</b>.
+    </div>
+  </div>
+</section>
+
+<!-- ======================= STEP 1-2 ======================= -->
+<section class="page">
+  <span class="part">Part A &middot; One-time setup</span>
+
+  <div class="step"><div class="num">1</div><div>
+    <h2>Get a Claude account</h2>
+    <ol>
+      <li>Open your web browser (Chrome or Edge) and go to <b>claude.ai</b></li>
+      <li>Click <b>Sign up</b> and create an account with your email or Google account.</li>
+      <li>Upgrade to the <b>Pro</b> plan (Settings &rarr; Billing, or the <b>Upgrade</b> button).</li>
+    </ol>
+    <div class="box warn"><b class="t">Why a paid plan?</b>
+      The VS Code extension (Claude Code) only works with a paid plan. Pro is enough to start.
+      Remember the email and password: you will sign in with them in Step 5.</div>
+  </div></div>
+
+  <div class="step"><div class="num">2</div><div>
+    <h2>Run the setup program</h2>
+    <p>Double-click <b>Easy Setup for Claude Code.exe</b>.</p>
+    <p>Windows may show a blue warning because this free program is not signed. If you got it from the official GitHub page, do this:</p>
+    <ol>
+      <li>Click <b>More info</b></li>
+      <li>Then click <b>Run anyway</b></li>
+    </ol>
+  </div></div>
+
+  <div class="mock smart">
+    <div class="t1">Windows protected your PC</div>
+    <div class="t2">Microsoft Defender SmartScreen prevented an unrecognized app from starting. Running this app might put your PC at risk.</div>
+    <span class="more ring">More info</span><span class="tag">1</span>
+    <div class="t2" style="margin-top:3mm">App: Easy Setup for Claude Code.exe<br>Publisher: Unknown publisher</div>
+    <div class="bar"><span class="b ring">Run anyway</span><span class="tag" style="margin:0 3mm 0 0">2</span><span class="b">Don't run</span></div>
+  </div>
+  <p class="cap">Simplified picture. "Run anyway" only appears after you click "More info".</p>
+
+  <div class="box tip"><b class="t">If your antivirus complains</b>
+    Some antivirus programs are suspicious of any new program. Choose <b>Allow</b> / <b>Trust</b>, or ask someone you trust.</div>
+
+  <div class="foot"><span>Easy Setup for Claude Code &middot; Guide</span><span>2</span></div>
+</section>
+
+<!-- ======================= STEP 3 ======================= -->
+<section class="page">
+  <div class="step"><div class="num">3</div><div>
+    <h2>Click "Start Setup" and wait</h2>
+    <p>The setup window opens. Click the orange <span class="btn">Start Setup</span> button.
+       It downloads and installs everything by itself. You don't need to click anything else.</p>
+  </div></div>
+
+  <div class="grid2" style="gap:4mm">
+    <div><img class="shot" src="img/setup_running.png" style="width:100%" alt="">
+      <p class="cap">While it works: lines turn green one by one.</p></div>
+    <div><img class="shot" src="img/setup_done.png" style="width:100%" alt="">
+      <p class="cap">Finished: every line is green.</p></div>
+  </div>
+
+  <ul>
+    <li>It takes <b>5 to 15 minutes</b>, depending on your internet speed. Don't close the window.</li>
+    <li>When every line is green, click <span class="btn">Open Claude Workspace</span>.</li>
+  </ul>
+
+  <div class="box warn"><b class="t">A line turned red?</b>
+    Usually the internet dropped. Check your Wi-Fi and click <b>Try Again</b>. Things that already
+    finished are skipped, so it is quick. An orange line is only a small problem: you can still continue.</div>
+
+  <div class="box ok"><b class="t">What the setup did for you</b>
+    Installed <b>VS Code</b> (the app where you talk to Claude) and
+    <b>Git</b> (a helper for Claude), added the <b>Claude extension</b> to VS Code, made a folder
+    <span class="fold">Claude Workspace</span> on your Desktop with <span class="fold">Input</span> and
+    <span class="fold">Output</span> inside, plus a <span class="fold">Claude Tools</span> folder where Claude keeps its
+    memory, and put a <b>Start Claude Workspace</b> shortcut on your Desktop.</div>
+
+  <div class="foot"><span>Easy Setup for Claude Code &middot; Guide</span><span>3</span></div>
+</section>
+
+<!-- ======================= STEP 4 ======================= -->
+<section class="page">
+  <div class="step"><div class="num">4</div><div>
+    <h2>VS Code opens: trust the folder</h2>
+    <p>The first time, VS Code asks if you trust the folder. It is your own folder, so click
+      <b>Yes, I trust the authors</b>.</p>
+  </div></div>
+
+  <div class="mock dialog">
+    <div class="q">Do you trust the authors of the files in this folder?</div>
+    <div>Code provides features that may automatically execute files in this folder.</div>
+    <div class="bar"><span class="b p ring">Yes, I trust the authors</span><span class="b">No, I don't trust the authors</span></div>
+  </div>
+  <p class="cap">Simplified picture.</p>
+
+  <h3>What you see in VS Code</h3>
+  <div class="mock vsc" style="position:relative">
+    <div class="title">Starter Prompt.txt - Claude Workspace - Visual Studio Code</div>
+    <div class="body">
+      <div class="act"><i></i><i></i><i></i><i></i></div>
+      <div class="side">
+        <div class="h">EXPLORER</div>
+        <div class="row sel">&#9662; CLAUDE WORKSPACE</div>
+        <div class="row f">&#9656; Claude Tools</div>
+        <div class="row f">&#9656; Input</div>
+        <div class="row f">&#9656; Output</div>
+        <div class="row f">CLAUDE.md</div>
+        <div class="row f">Continue Prompt.txt</div>
+        <div class="row f">Starter Prompt.txt</div>
+      </div>
+      <div class="ed">
+        <div class="tabs"><span class="tb">Starter Prompt.txt</span><span class="spark">&#10033;</span></div>
+        <div class="code">Hi Claude! You are my personal assistant.<br>I am a complete beginner: I don't know coding,<br>commands or technical words. Please talk to me<br>in short, simple, friendly sentences...<br><br>HOW MY SETUP WORKS<br>- The "Input" folder has the files I give you...</div>
+      </div>
+      <div class="claude">
+        <div class="ch"><span><span class="spark" style="font-size:10pt">&#10033;</span> Claude Code</span><span>+</span></div>
+        <div class="msgs">
+          <div class="bub">Here is what is in Input:<br>1. report.pdf (12 pages)<br>2. photos (24 images)<br>What would you like to do?</div>
+        </div>
+        <div class="in">Type your message here...</div>
+      </div>
+    </div>
+    <span class="call" style="left:45mm; top:17mm">A</span>
+    <span class="call" style="left:101mm; top:8.5mm">B</span>
+        <span class="call" style="left:158mm; top:8.5mm">C</span>
+    <span class="call" style="left:166mm; top:80mm">D</span>
+  </div>
+  <div class="legend">
+    <span class="call">A</span><span><b>Your folders.</b> Input = files you give Claude, Output = what Claude makes, Claude Tools = Claude's memory. Leave <b>Claude Tools</b> and <b>CLAUDE.md</b> alone: they are Claude's memory and rule sheet.</span>
+    <span class="call">B</span><span><b>The Claude button</b> (orange star &#10033;). Click it to open Claude.</span>
+    <span class="call">C</span><span><b>New chat button</b> (+ or "New conversation") at the top of the Claude panel.</span>
+    <span class="call">D</span><span><b>The message box.</b> Type or paste here, then press <span class="key">Enter</span>.</span>
+  </div>
+  <p class="cap" style="margin-top:3mm">Simplified picture. The buttons may sit in slightly different places on your screen.</p>
+
+  <div class="foot"><span>Easy Setup for Claude Code &middot; Guide</span><span>4</span></div>
+</section>
+
+<!-- ======================= STEP 5 ======================= -->
+<section class="page">
+  <div class="step"><div class="num">5</div><div>
+    <h2>Open Claude and sign in (one time)</h2>
+    <ol>
+      <li>Click the orange <b>Claude star <span class="spark">&#10033;</span></b> (top right of the open file, or in the bar on the left side).</li>
+      <li>The Claude panel opens and asks you to sign in. Choose <b>Claude.ai Subscription</b>
+          (the option for Pro / Max accounts).</li>
+      <li>Your web browser opens. Sign in with your Claude account from Step 1.</li>
+      <li>Click <b>Authorize</b> (or <b>Allow</b>).</li>
+      <li>The browser says you can go back. Return to VS Code. Claude is now ready.</li>
+    </ol>
+  </div></div>
+
+  <div class="box tip"><b class="t">Can't find the Claude star?</b>
+    Press <span class="key">Ctrl</span> + <span class="key">Shift</span> + <span class="key">P</span>, type
+    <b>Claude Code: Open</b>, and press <span class="key">Enter</span>.<br>
+    Still nothing? Close VS Code and open it again with the <b>Start Claude Workspace</b> shortcut on your Desktop.</div>
+
+  <div class="box ok"><b class="t">You only do Part A once.</b>
+    From now on, you start with the <b>Start Claude Workspace</b> shortcut on your Desktop and go straight to Part B.</div>
+
+  <h3 style="margin-top:6mm">Your Desktop after setup</h3>
+  <div style="display:flex; gap:12mm; align-items:flex-end; justify-content:center; margin:3mm 0">
+    <div class="folder big"><div class="ic"></div>Claude Workspace</div>
+    <div style="display:flex; flex-direction:column; align-items:center; width:34mm; font-size:10pt; text-align:center">
+      <img src="img/icon.png" style="width:17mm; height:17mm; margin-bottom:1mm" alt="">Start Claude Workspace</div>
+  </div>
+  <table>
+    <tr><th style="width:60mm">Item</th><th>What it is for</th></tr>
+    <tr><td><b>Start Claude Workspace</b></td><td>Double-click to open VS Code with Claude and your folders. Use this every time.</td></tr>
+    <tr><td><b>Input</b> folder</td><td>Put the files you want Claude to work with here (documents, photos, spreadsheets...).</td></tr>
+    <tr><td><b>Output</b> folder</td><td>Everything Claude makes for you appears here.</td></tr>
+    <tr><td><b>Claude Tools</b> folder</td><td>Claude's memory and the tools it makes. Never delete it.</td></tr>
+    <tr><td><b>Starter / Continue Prompt.txt</b></td><td>The messages you paste to Claude (see Step 7).</td></tr>
+  </table>
+
+  <div class="foot"><span>Easy Setup for Claude Code &middot; Guide</span><span>5</span></div>
+</section>
+
+<!-- ======================= STEP 6-7 ======================= -->
+<section class="page">
+  <span class="part">Part B &middot; Every time you use it</span>
+
+  <div class="step"><div class="num">6</div><div>
+    <h2>Put your files in the Input folder</h2>
+    <p>Open the <span class="fold">Claude Workspace</span> folder on your Desktop, then open <span class="fold">Input</span>.
+       Copy your files into it: drag them in from your phone, USB stick or Downloads folder,
+       or right-click &rarr; <b>Copy</b>, then right-click inside Input &rarr; <b>Paste</b>.</p>
+    <div style="display:flex; gap:3mm; align-items:center; justify-content:center; margin:4mm 0">
+      <div class="folder"><div class="ic" style="background:#cfd6df"></div>Phone / USB</div>
+      <span style="font-size:20pt; color:var(--accent)">&rarr;</span>
+      <div class="folder"><div class="ic"></div>Input</div>
+      <span style="font-size:20pt; color:var(--accent)">&rarr;</span>
+      <div style="width:22mm; text-align:center; font-size:10pt"><img src="img/icon.png" style="width:13mm" alt=""><br>Claude works</div>
+      <span style="font-size:20pt; color:var(--accent)">&rarr;</span>
+      <div class="folder"><div class="ic"></div>Output</div>
+    </div>
+    <div class="box tip"><b class="t">Simple file names help</b>Rename files to short names like <b>budget.xlsx</b> or <b>cv.docx</b>. Then it is easy to tell Claude which one you mean.</div>
+  </div></div>
+
+  <div class="step"><div class="num">7</div><div>
+    <h2>Start a chat and paste a prompt</h2>
+    <table style="margin-bottom:3mm">
+      <tr><th style="width:44mm">When</th><th>Paste this file</th></tr>
+      <tr><td><b>Your very first chat</b></td><td><b>Starter Prompt.txt</b>: teaches Claude how you work. (After setup, VS Code opens with it showing.)</td></tr>
+      <tr><td><b>Every chat after that</b></td><td><b>Continue Prompt.txt</b>: Claude reads its memory, tells you what you did last time, and asks: <i>continue an earlier project, or start something new?</i></td></tr>
+    </table>
+    <ol>
+      <li>Double-click <b>Start Claude Workspace</b>. VS Code opens with <b>Continue Prompt.txt</b> showing.
+          (First time ever? Click <b>Starter Prompt.txt</b> on the left instead.)</li>
+      <li>Click inside the text, press <span class="key">Ctrl</span> + <span class="key">A</span>, then <span class="key">Ctrl</span> + <span class="key">C</span>.</li>
+      <li>Open Claude (the orange star) and start a <b>new chat</b> (<b>+</b>).</li>
+      <li>Click in the message box, press <span class="key">Ctrl</span> + <span class="key">V</span>, then <span class="key">Enter</span>.</li>
+    </ol>
+    <div class="box note"><b class="t">How Claude remembers</b>
+      A new chat starts with an empty head. So Claude writes notes in the <span class="fold">Claude Tools</span> folder:
+      your projects, your favourite style, and the tools it made. The Continue Prompt tells Claude to read those notes first.
+      You can also just say <i>"continue my CV"</i>.</div>
+  </div></div>
+
+  <div class="foot"><span>Easy Setup for Claude Code &middot; Guide</span><span>6</span></div>
+</section>
+
+<!-- ======================= STEP 8-9 ======================= -->
+<section class="page">
+  <div class="step"><div class="num">8</div><div>
+    <h2>Tell Claude what you want</h2>
+    <p>Write it like you would tell a friend. Claude may ask a few questions with numbered choices.
+       Just answer with the number. Examples:</p>
+    <div class="say">Make my CV in cv_old.docx look modern, and save a PDF copy too.</div>
+    <div class="say">Summarise report.pdf on one page, in simple words.</div>
+    <div class="say">Make an Excel sheet for my monthly expenses with totals for each month.</div>
+    <div class="say">Put all my photos in folders by month and rename them by date.</div>
+  </div></div>
+
+  <h3>When Claude asks for permission</h3>
+  <p>Sometimes Claude shows a box before it runs something on your computer. This is normal: it is asking before it starts the work.</p>
+  <div class="mock perm">
+    <div>Claude wants to run this command:</div>
+    <div class="cmd">mkdir -p "Output/Photos by month"</div>
+    <div class="opt p ring">Yes</div>
+    <div class="opt">Yes, and don't ask again for mkdir commands</div>
+    <div class="opt">No, and tell Claude what to do differently</div>
+  </div>
+  <p class="cap">Simplified picture.</p>
+  <ul>
+    <li>If it is reading your files, making a folder or saving into Output: click <b>Yes</b> (or "don't ask again").</li>
+    <li>If it wants to <b>delete</b> something or <b>install</b> something and you are not sure, click <b>No</b> and ask Claude: <i>"Why do you need this?"</i></li>
+  </ul>
+
+  <div class="step" style="margin-top:5mm"><div class="num">9</div><div>
+    <h2>Get your result from the Output folder</h2>
+    <p>When Claude says it is done, open <span class="fold">Claude Workspace</span> &rsaquo; <span class="fold">Output</span> on your Desktop.
+      Double-click the new file to open it. Not happy? Just tell Claude what to change:</p>
+    <div class="say">The text is too small and I want my phone number at the top. Make version 2.</div>
+  </div></div>
+
+  <div class="foot"><span>Easy Setup for Claude Code &middot; Guide</span><span>7</span></div>
+</section>
+
+<!-- ======================= IDEAS + HELP ======================= -->
+<section class="page">
+  <h2>Ideas: things you can ask</h2>
+  <table>
+    <tr><th style="width:52mm">You want...</th><th>Say something like...</th></tr>
+    <tr><td>A CV or letter</td><td>"Write a job application letter for a sales job, using my CV in Input."</td></tr>
+    <tr><td>Understand a document</td><td>"Explain contract.pdf in simple words. What should I be careful about?"</td></tr>
+    <tr><td>Translate</td><td>"Translate letter.docx into English and keep the layout."</td></tr>
+    <tr><td>Spreadsheets</td><td>"Clean up sales.xlsx, add totals per month and make a chart."</td></tr>
+    <tr><td>Organise files</td><td>"Sort everything in Input into folders by type and rename the photos by date."</td></tr>
+    <tr><td>Images</td><td>"Make all photos smaller so I can email them, and convert them to JPG."</td></tr>
+    <tr><td>Convert files</td><td>"Turn these 5 Word files into one PDF."</td></tr>
+    <tr><td>A simple website</td><td>"Make a one-page website for my shop with my photos and phone number."</td></tr>
+    <tr><td>Study help</td><td>"Make 20 quiz questions from chapter3.pdf with the answers at the end."</td></tr>
+    <tr><td>Emails and posts</td><td>"Write a polite email asking for a refund, based on invoice.pdf."</td></tr>
+    <tr><td>Repeat a job</td><td>"Make this month's report the same way as last month."</td></tr>
+  </table>
+
+  <div class="box tip" style="margin-top:6mm"><b class="t">Not sure how to ask?</b>Just describe the result you want to see, like you would explain it to a friend. Claude will ask if something is missing.</div>
+
+  <div class="foot"><span>Easy Setup for Claude Code &middot; Guide</span><span>8</span></div>
+</section>
+
+<section class="page">
+  <h2>If something goes wrong</h2>
+  <table>
+    <tr><th style="width:52mm">Problem</th><th>What to do</th></tr>
+    <tr><td>Claude wants to install something</td><td>Normal for some jobs (for example a helper for spreadsheets). Say yes if the reason makes sense to you.</td></tr>
+    <tr><td>No Claude star in VS Code</td><td><span class="key">Ctrl</span>+<span class="key">Shift</span>+<span class="key">P</span> &rarr; type <b>Claude Code: Open</b>. If it is missing, run the setup program again.</td></tr>
+    <tr><td>Sign-in does not work</td><td>Make sure your Claude plan is <b>Pro</b> or <b>Max</b>. Close VS Code, open it again, try once more.</td></tr>
+    <tr><td>"Usage limit reached"</td><td>Your plan has a limit per few hours. Wait until the time Claude shows, then continue.</td></tr>
+    <tr><td>A job takes a long time</td><td>Big files take time. Ask Claude: "How long will this take?" Keep the PC on.</td></tr>
+    <tr><td>Claude forgot earlier work</td><td>Paste the <b>Continue Prompt</b>, or say: "Read Claude Tools/MEMORY.md". Never delete the Claude Tools folder.</td></tr>
+    <tr><td>Claude is confused</td><td>Start a <b>new chat</b> (+) and paste the Continue Prompt again.</td></tr>
+    <tr><td>Something else</td><td>Tell Claude exactly what you see. It can usually fix it. Or ask someone you trust for help.</td></tr>
+  </table>
+
+
+  <div class="card" style="border:2px solid var(--accent); background:var(--accent-soft); margin-top:9mm">
+    <h2 style="margin-bottom:4mm">Every day: 5 steps</h2>
+    <ol class="daily">
+      <li>Copy your files into <b>Desktop &rsaquo; Claude Workspace &rsaquo; Input</b></li>
+      <li>Double-click <b>Start Claude Workspace</b></li>
+      <li>Copy the <b>Continue Prompt</b> (<span class="key">Ctrl</span>+<span class="key">A</span>, <span class="key">Ctrl</span>+<span class="key">C</span>)</li>
+      <li>Claude star &rarr; <b>new chat (+)</b> &rarr; paste (<span class="key">Ctrl</span>+<span class="key">V</span>) &rarr; <span class="key">Enter</span>, then pick: continue or something new</li>
+      <li>Watch the result in <b>Claude Workspace &rsaquo; Output</b></li>
+    </ol>
+  </div>
+
+  <div class="foot"><span>Easy Setup for Claude Code &middot; Guide</span><span>9</span></div>
+</section>
+
+<section class="page">
+  <h2>The Starter Prompt <span style="font-weight:400; font-size:12pt; color:var(--soft)">(first chat only)</span></h2>
+  <p>The same text as in <b>Starter Prompt.txt</b>. Copy it from the file, not from this page.</p>
+  <div class="prompt">{{STARTER_PROMPT}}</div>
+
+  <div class="foot"><span>Easy Setup for Claude Code &middot; Guide</span><span>10</span></div>
+</section>
+
+<section class="page">
+  <h2>The Continue Prompt <span style="font-weight:400; font-size:12pt; color:var(--soft)">(every chat after the first)</span></h2>
+  <p>The same text as in <b>Continue Prompt.txt</b>. Copy it from the file, not from this page.</p>
+  <div class="prompt" style="font-size:8.8pt">{{CONTINUE_PROMPT}}</div>
+
+  <h3 style="margin-top:4mm">What is inside the Claude Tools folder</h3>
+  <table>
+    <tr><th style="width:52mm">File / folder</th><th>What Claude keeps there</th></tr>
+    <tr><td><b>MEMORY.md</b></td><td>The main notes: your preferences, the list of your projects, the tools it made, and what you did last time.</td></tr>
+    <tr><td><b>projects</b></td><td>One note per project: which files were used, what was made, and the choices made, so it can continue the same way.</td></tr>
+    <tr><td><b>scripts</b></td><td>Small tools Claude wrote for you (for example your invoice template or a monthly report), so next time is faster.</td></tr>
+  </table>
+  <div class="box warn"><b class="t">Keep it safe</b>Don't delete or rename Claude Tools. If you copy your work to a new computer, copy the whole Claude Workspace folder.</div>
+
+  <div class="foot"><span>Easy Setup for Claude Code &middot; Guide</span><span>11</span></div>
+</section>
+
+</body>
+</html>

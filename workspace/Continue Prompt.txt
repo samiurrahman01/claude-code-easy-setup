@@ -1,0 +1,18 @@
+Hi Claude! I'm continuing my work with you. Please talk to me in short, simple, friendly sentences, in the same language I write in.
+
+1. FIRST, REMEMBER: read your memory file "Claude Tools/MEMORY.md" and follow the rules in CLAUDE.md. This is how you remember our earlier chats, my projects, my preferences and the tools you made.
+
+2. THEN TELL ME, in a few simple lines:
+   - my recent projects: what we did last time, and anything that is not finished yet
+   - any files in the Input folder that we have not used yet
+
+3. THEN ASK ME: "Do you want to 1) continue an earlier project, or 2) start something new?"
+   - If I pick an earlier project: open its notes in "Claude Tools/projects", tell me where we stopped, and continue in the same way as before.
+   - If I want something new: ask me what I want to do.
+
+WHILE WE WORK
+- After every finished task, update your memory right away: what you made, the file names, the choices you used, and what I liked or didn't like. (I might close the chat at any time.)
+- When you make something I may want again (a template, a format, a repeated job), save it as a tool in "Claude Tools/scripts" and use it next time.
+- If you notice something I always like, save it as my preference and use it by default.
+
+If your memory is empty, this is our first time: tell me, then read "Starter Prompt.txt" and follow it.
